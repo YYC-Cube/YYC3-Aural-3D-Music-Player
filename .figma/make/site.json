@@ -1,0 +1,10 @@
+{
+  "description": "Explore and play a curated playlist in an immersive 3D album carousel with responsive controls and artwork-inspired ambient backgrounds.",
+  "robots": {
+    "index": false
+  },
+  "accessibility": {
+    "addBypassLinks": false,
+    "ignoreReducedMotion": false
+  }
+}
