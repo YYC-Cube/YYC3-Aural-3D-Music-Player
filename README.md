@@ -87,12 +87,13 @@ flowchart LR
         CSS["src/index.css<br/>Tailwind v4 · 主题变量"]
     end
 
-    subgraph AppLayer["应用层 · src/App.tsx"]
-        DATA["tracks 曲目数据<br/>标题/歌手/封面/音频/色板"]
-        PALETTE["extractPalette<br/>Canvas 封面取色"]
+    subgraph AppLayer["应用层"]
+        DATA["src/data/tracks.ts<br/>曲目数据 + isValidTrack 守卫"]
+        FMT["src/utils/format.ts<br/>时间格式化"]
+        PALETTE["src/utils/palette.ts<br/>Canvas 封面取色"]
         CAROUSEL["3D Album Carousel<br/>轮播 + 拖拽手势"]
         PLAYER["Player 控制面板<br/>播放/进度/音量"]
-        VIZ["Visualizer<br/>律动可视化"]
+        VIZ["Visualizer<br/>AnalyserNode 频谱驱动"]
         BG["Ambient Background<br/>双缓冲环境光"]
     end
 
@@ -107,6 +108,7 @@ flowchart LR
     MAIN --> DATA --> CAROUSEL
     DATA --> PALETTE --> BG
     DATA --> PLAYER --> VIZ
+    FMT --> PLAYER
     CAROUSEL --> PLAYER
     AUDIO --> PLAYER
     COVERS --> CAROUSEL
@@ -229,8 +231,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CO
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
-| v1.1.0 | 2026-12-18 | 执行优化建议：频谱可视化、状态持久化、PWA、Vitest/ESLint/Playwright 门禁、发布自动化；徽章与特性同步更新 | YYC³ Team |
-| v1.0.0 | 2026-12-18 | 建立双语 README：顶图与中图、徽章体系、Mermaid 架构可视化、文档导航、社区健康文件入口 | YYC³ Team |
+| v1.1.0 | 2026-12-18 | 执行优化建议：频谱可视化、状态持久化、PWA、Vitest/ESLint/Playwright 门禁、发布自动化；徽章与特性同步更新 | YYC³ Team || v1.0.0 | 2026-12-18 | 建立双语 README：顶图与中图、徽章体系、Mermaid 架构可视化、文档导航、社区健康文件入口 | YYC³ Team |
 
 ---
 

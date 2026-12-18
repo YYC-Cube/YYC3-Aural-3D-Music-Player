@@ -69,12 +69,13 @@ flowchart TD
         HTML["index.html #root"] --> MAIN["main.tsx"] --> CSS["index.css"]
     end
 
-    subgraph AppTS["src/App.tsx"]
-        TRACKS["tracks 曲目数据"]
-        PALETTE["extractPalette 取色"]
+    subgraph AppTS["src/"]
+        TRACKS["data/tracks.ts 曲目数据 + 守卫"]
+        FMT["utils/format.ts 时间格式化"]
+        PALETTE["utils/palette.ts 封面取色"]
         CAROUSEL["3D Carousel 轮播"]
         PLAYER["Player 播放面板"]
-        VIZ["Visualizer 律动"]
+        VIZ["Visualizer 频谱律动"]
         BG["Ambient Background 环境光"]
     end
 
@@ -92,6 +93,7 @@ flowchart TD
     AUDIO --> PLAYER
     PALETTE --> BG
     PLAYER --> VIZ
+    FMT --> PLAYER
     CAROUSEL --> PLAYER
 ```
 
