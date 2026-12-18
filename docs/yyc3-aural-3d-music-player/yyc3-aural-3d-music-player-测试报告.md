@@ -109,9 +109,22 @@ dist/covers: cover-1.jpg … cover-5.jpg
 
 单测覆盖：`formatTime` 边界（NaN/Infinity/进位）、`isValidTrack` 类型守卫（非法结构拒绝）、音频与封面路径与 `public/` 实际资源一一对应（防 404 回归）、`extractPalette` 加载失败降级。E2E 覆盖：品牌渲染、5 张轮播卡片、Playing 态唯一性、播放按钮可见、点击下一首切曲标题变化。
 
-## 六、结论
+## 六、第三轮测试：音频双源转码（2026-12-18）
 
-第一轮确认基础质量门禁稳定；第二轮确认优化项全部落地后，五项门禁（lint / typecheck / test / build / e2e）全绿。CI（`ci.yml`）已同步扩展为 Lint → Typecheck → Test → Build 主流水线 + Playwright 冒烟独立 job；发布走 `release.yml`（v* 标签触发）。
+授权后执行 P3-D 音频双源：ffmpeg 8.1.1 将 5 首曲目各转码 Opus 96k（`.opus`）与 AAC 128k（`.m4a`），`-map_metadata 0` 保留元数据；`src/utils/audio.ts` 运行时经 `canPlayType` 协商（Opus → AAC → MP3），单测覆盖协商优先级。
+
+| 序号 | 检查项 | 命令 / 方法 | 结果 | 结论 |
+| ---- | ---- | ---- | ---- | ---- |
+| 01 | 转码产物 | `ls public/audio` | 每曲三源齐备（15 文件），Opus 约 2.1–2.6MB、AAC 约 2.5–3.4MB | ✅ 通过 |
+| 02 | 源协商单测 | `pnpm test` | 4 文件 11 用例全绿（含 pickPreferredSource 优先级 3 例） | ✅ 通过 |
+| 03 | 资源路径守卫 | tracks.test.ts 三源断言 | `dist/audio` 三源全部进入产物 | ✅ 通过 |
+| 04 | 全量门禁 | lint / typecheck / test / build / e2e | 全部通过（precache 15 entries 不变，音频不入预缓存） | ✅ 通过 |
+
+传输体积：以 ~200s 曲目为例，MP3 ~4MB → Opus ~2.3MB（约降 30%），AAC ~3MB 次选；运行时仅下载协商后的单源。
+
+## 七、结论
+
+第一轮确认基础质量门禁稳定；第二轮确认优化项全部落地后五项门禁全绿；第三轮确认音频双源落地且协商逻辑经单测覆盖。CI（`ci.yml`）同步为 Lint → Typecheck → Test → Build 主流水线 + Playwright 冒烟独立 job；发布走 `release.yml`（v* 标签触发）。
 
 ---
 
@@ -119,6 +132,7 @@ dist/covers: cover-1.jpg … cover-5.jpg
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | ---- | ---- |
+| v1.2.0 | 2026-12-18 | 新增第三轮实测：音频双源转码、源协商单测与体积对比 | YYC³ Team |
 | v1.1.0 | 2026-12-18 | 新增第二轮实测：ESLint/单测/E2E/PWA 预缓存审计结果与门禁扩展说明 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建测试报告：实测安装/类型检查/构建/产物验证结果与测试缺口说明 | YYC³ Team |
 

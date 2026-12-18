@@ -6,6 +6,13 @@
 
 ## [Unreleased]
 
+## [1.2.0] - 2026-12-18
+
+### 新增
+
+- **音频三源**：ffmpeg 8.1.1 将 5 首曲目各转码 Opus 96k（`.opus`）与 AAC 128k（`.m4a`），保留元数据；运行时经 `canPlayType` 协商择优（`src/utils/audio.ts`：Opus → AAC → MP3 兜底），传输体积相对 MP3 约降 30%
+- **源协商单测**：`pickPreferredSource` 优先级 3 例，资源路径守卫扩展至三源
+
 ## [1.1.0] - 2026-12-18
 
 ### 新增
@@ -43,6 +50,7 @@
 
 - 曲目音频路径与实际资源不匹配（`/audio/*.wav` 404 → 对齐 `public/audio/沫言 - *.mp3`）
 
-[Unreleased]: https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/compare/v1.1.0...HEAD
+[Unreleased]: https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/compare/v1.2.0...HEAD
+[1.2.0]: https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/compare/v1.1.0...v1.2.0
 [1.1.0]: https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/compare/v1.0.0...v1.1.0
 [1.0.0]: https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/releases/tag/v1.0.0

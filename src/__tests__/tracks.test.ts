@@ -23,13 +23,25 @@ describe("tracks 数据完整性", () => {
     expect(isValidTrack(null)).toBe(false);
     expect(isValidTrack({})).toBe(false);
     expect(isValidTrack({ ...tracks[0], colors: ["#111"] })).toBe(false);
-    expect(isValidTrack({ ...tracks[0], audio: "" })).toBe(false);
+    expect(isValidTrack({ ...tracks[0], sources: { ...tracks[0].sources, mp3: "http://x" } })).toBe(
+      false,
+    );
+    expect(isValidTrack({ ...tracks[0], sources: undefined })).toBe(false);
   });
 
-  it("音频路径与 public/audio 实际资源一一对应（防 404 回归）", () => {
+  it("三源音频路径与 public/audio 实际资源一一对应（防 404 回归）", () => {
     for (const track of tracks) {
-      expect(track.audio.startsWith("/audio/")).toBe(true);
-      expect(existsSync(resolve(publicDir, track.audio.slice(1)))).toBe(true);
+      for (const [key, path] of Object.entries(track.sources)) {
+        expect(path.startsWith("/audio/")).toBe(true);
+        expect(existsSync(resolve(publicDir, path.slice(1)))).toBe(true);
+        expect(
+          key === "opus"
+            ? path.endsWith(".opus")
+            : key === "aac"
+              ? path.endsWith(".m4a")
+              : path.endsWith(".mp3"),
+        ).toBe(true);
+      }
     }
   });
 

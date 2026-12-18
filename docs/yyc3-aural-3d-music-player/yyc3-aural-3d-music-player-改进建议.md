@@ -58,7 +58,7 @@ phase: planning
 | P3-A | 播放状态持久化 | 已执行：localStorage `yyc3-aural-player-state` 记忆曲目索引/音量/静音记忆/增强态，读取带范围校验与隐私模式降级 | 用户体验延续性 | ✅ 已执行 |
 | P3-B | Web Audio 真实频谱驱动可视化 | 已执行：首次播放建立 `source → AnalyserNode(fftSize 64) → destination` 链路，rAF 映射 12 柱频级写入 `--bar-level`；链路失败自动降级 CSS 脉动动画 | 律动条与真实音频同步 | ✅ 已执行 |
 | P3-C | PWA 支持 | 已执行：`vite-plugin-pwa` 2.0（autoUpdate），manifest 使用 512px 应用图标；预缓存排除 `yyc3-icons/` 与全部音频（实测 15 entries / 2.88MB，audio 0） | 可安装、外壳离线可用 | ✅ 已执行 |
-| P3-D | 资源体积治理 | 未执行：音频转码需源文件授权与编码链路，README 顶图/中图须按任务要求保持原尺寸原格式 | 首屏与仓库体积下降 | 📋 暂缓（保留建议） |
+| P3-D | 资源体积治理 | 已执行（音频部分）：ffmpeg 将 5 首曲目转码 Opus 96k + AAC 128k 双源（ffmpeg 8.1.1 实测）；运行时经 `canPlayType` 协商仅下载最优单源（`src/utils/audio.ts`），MP3 保留兜底；PNG 品牌图按任务要求保持原尺寸原格式 | 传输体积约降 30%（Opus 相对 MP3），全源可用 | ✅ 已执行（音频双源；品牌图按规保持原样） |
 | P3-E | 发布自动化 | 已执行：`.github/workflows/release.yml`——推送 `v*` 标签触发，门禁（lint/typecheck/test/build）通过后打包 dist 并创建 GitHub Release（含自动 Release Notes） | 发版流程自动化 | ✅ 已执行 |
 
 ## 四、执行原则
@@ -71,6 +71,7 @@ phase: planning
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.2.0 | 2026-12-18 | P3-D 音频双源转码落地（授权后执行）：Opus/AAC 双源 + MP3 兜底 + 运行时协商 | YYC³ Team |
 | v1.1.0 | 2026-12-18 | 执行优化：P1-A/B、P2-A/B/C/D、P3-A/B/C/E 全部落地并实测，P3-D 暂缓保留；表格新增状态列 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建改进建议：P1–P3 分优先级可落地优化项与执行原则 | YYC³ Team |
 

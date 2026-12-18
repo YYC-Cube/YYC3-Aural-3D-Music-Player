@@ -54,6 +54,7 @@ phase: development
 | ---- | ---- | ---- |
 | `tracks` / `Track` / `isValidTrack` | `src/data/tracks.ts` | 曲目静态数据源与类型守卫（数据与 UI 解耦） |
 | `formatTime` | `src/utils/format.ts` | 秒数 → `m:ss` 格式化纯函数 |
+| `pickPreferredSource` | `src/utils/audio.ts` | 音频源协商：按 `canPlayType` 能力在 Opus/AAC/MP3 三源中择优（Opus 96k → AAC 128k → MP3 兜底） |
 | `extractPalette` | `src/utils/palette.ts` | Canvas 48×48 降采样封面取色，按亮度分 3 桶求均色，失败回退 `fallback` |
 | `Icon` | `src/App.tsx` | 内联 SVG 图标集（play/pause/prev/next/volume/mute/device/sliders/more） |
 | `Visualizer` | `src/App.tsx` | 12 柱律动条：Web Audio AnalyserNode 频谱驱动（rAF 写 `--bar-level`），失败降级 CSS 脉动动画 |
@@ -100,7 +101,7 @@ flowchart TD
 ## 四、核心数据流
 
 1. **选曲流**：用户点击轮播卡片 / 拖拽切换 / 键盘 `←` `→` → `changeTrack` / `next` / `previous` 更新 `activeIndex`。
-2. **加载流**：`activeIndex` 变化的 `useEffect` 将 `audio.src` 设为当前曲目、`audio.load()`、复位进度；若 `shouldPlayRef.current` 为真则自动 `play()`。
+2. **加载流**：`sourceKey` 经 `pickPreferredSource` 在挂载时按浏览器解码能力确定（协商结果整个会话稳定）；`activeIndex` 或 `sourceKey` 变化的 `useEffect` 将 `audio.src` 设为当前曲目对应源、`audio.load()`、复位进度；若 `shouldPlayRef.current` 为真则自动 `play()`。
 3. **取色流**：`extractPalette` 加载封面 → Canvas 降采样 → 亮度分桶均色 → 追加进 `backgrounds`（`slice(-2)` 双缓冲）→ CSS 变量 `--color-a/b/c` 驱动环境光渐变，旧背景淡出。
 4. **频谱流**：首次用户手势播放时建立 `MediaElementSource → AnalyserNode(fftSize 64) → destination` 链路；`Visualizer` 内 rAF 循环按 12 组求频级均值写入每柱 `--bar-level` CSS 变量；链路建立失败或暂停时回退 CSS 脉动动画。
 5. **持久化流**：`trackIndex` / `volume` / `previousVolume` / `boosted` 变化即写入 localStorage `yyc3-aural-player-state`；启动时惰性读取并做范围校验，隐私模式等异常静默降级。
@@ -133,6 +134,7 @@ flowchart TD
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.2.0 | 2026-12-18 | 音频三源协商：audio.ts 模块、加载流协商说明 | YYC³ Team |
 | v1.1.0 | 2026-12-18 | 同步优化架构：模块抽离（data/utils）、频谱流与持久化流、PWA 接入说明 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建架构说明：模块结构、数据流、交互架构与关键实现要点 | YYC³ Team |
 

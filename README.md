@@ -12,7 +12,7 @@ _万象归元于云枢 | 深栈智启新纪元_
 
 ![License](https://img.shields.io/badge/License-MIT-8A2BE2?style=flat-square&logo=opensourceinitiatives&logoColor=white)
 ![CI](https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player/actions/workflows/ci.yml/badge.svg?style=flat-square)
-![Version](https://img.shields.io/badge/Version-v1.0.0-3C2BD9?style=flat-square&logo=semver&logoColor=white)
+![Version](https://img.shields.io/badge/Version-v1.2.0-3C2BD9?style=flat-square&logo=semver&logoColor=white)
 ![React](https://img.shields.io/badge/React-19-61DAFB?style=flat-square&logo=react&logoColor=white)
 ![TypeScript](https://img.shields.io/badge/TypeScript-5.7-3178C6?style=flat-square&logo=typescript&logoColor=white)
 ![Vite](https://img.shields.io/badge/Vite-8-646CFF?style=flat-square&logo=vite&logoColor=white)
@@ -48,6 +48,7 @@ _万象归元于云枢 | 深栈智启新纪元_
 - **封面取色环境光**：Canvas 提取专辑主色，双缓冲渐变背景平滑过渡
 - **真实频谱可视化**：Web Audio AnalyserNode 驱动 12 柱律动条，失败自动降级 CSS 动画
 - **完整播放控制**：播放/暂停、上一首/下一首（3 秒内回退重播）、进度拖拽、音量与静音记忆
+- **音频三源协商**：Opus 96k / AAC 128k / MP3 兜底，运行时按浏览器能力仅下载最优单源（传输体积约降 30%）
 - **播放状态持久化**：localStorage 记忆曲目/音量/增强态（含隐私模式降级）
 - **PWA 就绪**：可安装、应用外壳离线可用（vite-plugin-pwa，音频不入预缓存）
 - **无障碍与键盘**：全部控件带 ARIA 标签，`←`/`→` 切曲、空格播放/暂停
@@ -139,7 +140,7 @@ YYC3-Aural-3D-Music-Player/
 ├── .mise.toml                  # 工具链版本（Node 22 / pnpm 10）
 ├── .github/workflows/ci.yml    # CI：安装 → 类型检查 → 构建
 ├── public/
-│   ├── audio/                  # 音频资源（沫言曲目 × 5）
+│   ├── audio/                  # 音频资源（沫言曲目 × 5：Opus + AAC + MP3 三源）
 │   ├── covers/                 # 专辑封面 × 5
 │   ├── yyc3-icons/             # iOS / macOS / Android / watchOS / tvOS 图标
 │   ├── yyc3-family.png         # README 顶图（1800×450）
@@ -231,6 +232,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CO
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.2.0 | 2026-12-18 | 音频三源协商（Opus/AAC/MP3）、版本徽章更新 | YYC³ Team |
 | v1.1.0 | 2026-12-18 | 执行优化建议：频谱可视化、状态持久化、PWA、Vitest/ESLint/Playwright 门禁、发布自动化；徽章与特性同步更新 | YYC³ Team || v1.0.0 | 2026-12-18 | 建立双语 README：顶图与中图、徽章体系、Mermaid 架构可视化、文档导航、社区健康文件入口 | YYC³ Team |
 
 ---

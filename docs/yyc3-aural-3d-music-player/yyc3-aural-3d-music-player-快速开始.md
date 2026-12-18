@@ -88,7 +88,7 @@ A：浏览器自动播放策略限制无用户手势的播放。组件已处理�
 A：`pnpm lint` + `pnpm typecheck` + `pnpm test` + `pnpm build` + `pnpm e2e` 五项门禁已在 CI（`.github/workflows/ci.yml`）同步执行，本地结果与远程一致。
 
 **Q：添加新曲目？**
-A：将音频放入 `public/audio/`、封面放入 `public/covers/`，然后在 `src/data/tracks.ts` 的 `tracks` 数组追加一条记录（含 `colors` 三色色板）；单测会自动校验新路径与实际资源对应，不匹配即失败。
+A：将音频放入 `public/audio/`（建议 ffmpeg 转出 `.opus` 96k / `.m4a` 128k / `.mp3` 三源）、封面放入 `public/covers/`，然后在 `src/data/tracks.ts` 的 `tracks` 数组追加一条记录（含 `sources` 三源路径与 `colors` 三色色板）；单测会自动校验新路径与实际资源对应，不匹配即失败。
 
 **Q：为什么 `package.json` 里没有测试框架？**
 A：当前版本以 `typecheck + build` 作为质量门禁（CI 同步执行）；单测引入计划见 [改进建议](./yyc3-aural-3d-music-player-改进建议.md) P2 项。

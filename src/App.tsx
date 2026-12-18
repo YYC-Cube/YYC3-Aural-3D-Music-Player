@@ -7,9 +7,10 @@ import {
   useRef,
   useState,
 } from "react";
-import { tracks, type Track } from "@/data/tracks";
+import { tracks, type Track, type TrackSourceKey } from "@/data/tracks";
 import { extractPalette } from "@/utils/palette";
 import { formatTime } from "@/utils/format";
+import { pickPreferredSource } from "@/utils/audio";
 
 type IconName =
   | "previous"
@@ -211,6 +212,9 @@ function Visualizer({ playing, boosted, spectrum, analyserRef }: VisualizerProps
 
 function App() {
   const [persisted] = useState(() => readPersistedState() ?? {});
+  const [sourceKey] = useState<TrackSourceKey>(() =>
+    pickPreferredSource(document.createElement("audio")),
+  );
   const audioRef = useRef<HTMLAudioElement>(null);
   const shouldPlayRef = useRef(false);
   const dragStart = useRef<number | null>(null);
@@ -270,7 +274,7 @@ function App() {
   useEffect(() => {
     const audio = audioRef.current;
     if (!audio) return;
-    audio.src = activeTrack.audio;
+    audio.src = activeTrack.sources[sourceKey];
     audio.load();
     setProgress(0);
     setDuration(0);
@@ -285,7 +289,7 @@ function App() {
     } else {
       setPlaying(false);
     }
-  }, [activeTrack]);
+  }, [activeTrack, sourceKey]);
 
   useEffect(() => {
     const timer = notice ? window.setTimeout(() => setNotice(""), 1800) : 0;
