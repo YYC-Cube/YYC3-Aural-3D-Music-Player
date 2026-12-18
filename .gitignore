@@ -19,3 +19,7 @@ vite.config.*.timestamp-*
 # beside it.
 /.plugins/
 /.opencode-skills/
+
+# Playwright 产物
+test-results/
+playwright-report/

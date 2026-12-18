@@ -1,9 +1,9 @@
 ---
 file: yyc3-aural-3d-music-player-改进建议.md
 title: YYC³ Aural 3D Music Player 改进建议 — 分优先级优化路线
-description: YYC³ Aural 3D Music Player 改进建议 — P1/P2/P3 分优先级可落地优化项与预期收益
+description: YYC³ Aural 3D Music Player 改进建议 — P1/P2/P3 分优先级可落地优化项、执行状态与预期收益
 author: YYC³ Team <admin@0379.email>
-version: v1.0.0
+version: v1.1.0
 created: 2026-12-18
 updated: 2026-12-18
 status: stable
@@ -37,33 +37,33 @@ phase: planning
 
 ## 一、P1（高优先级：影响功能与质量基线）
 
-| 编号 | 建议 | 落地方式 | 预期收益 |
-| ---- | ---- | ---- | ---- |
-| P1-A | 键盘事件 `useEffect`（`src/App.tsx` 无依赖数组）显式声明依赖或以 ref 持有回调 | 修复 `src/App.tsx:282-295`；`togglePlayback`/`next`/`previous` 均为 `useCallback` 稳定引用，直接加入依赖数组即可 | 消除每次渲染的监听器重装，符合 React exhaustive-deps |
-| P1-B | 推送后核验首次远程 CI 运行 | GitHub Actions 页确认 `ci.yml` 绿标；失败则按 [审查报告](./yyc3-aural-3d-music-player-审查报告.md) §四 排查链处理 | 质量门禁真正上线，徽章数据生效 |
+| 编号 | 建议 | 落地方式 | 预期收益 | 状态 |
+| ---- | ---- | ---- | ---- | ---- |
+| P1-A | 键盘事件 `useEffect` 显式声明依赖或以 ref 持有回调 | 已修复：effect 移至 `togglePlayback` 声明之后，依赖 `[next, previous, togglePlayback]`（`src/App.tsx`）；另按 react-hooks v7 规则将拖拽态由 ref 改为 `dragActive` state | 消除每次渲染的监听器重装，`pnpm lint` 零错误 | ✅ 已执行 |
+| P1-B | 推送后核验首次远程 CI 运行 | GitHub Actions 确认 `ci.yml` 绿标 | 质量门禁真正上线，徽章数据生效 | ✅ 已执行（首轮 CI 绿标） |
 
 ## 二、P2（中优先级：质量与可维护性）
 
-| 编号 | 建议 | 落地方式 | 预期收益 |
-| ---- | ---- | ---- | ---- |
-| P2-A | 引入 Vitest 单测：`formatTime`、`extractPalette` 降采样/回退逻辑、曲目数据完整性（路径存在性断言） | `pnpm add -D vitest`，新增 `src/__tests__/`；CI 追加 `pnpm test` 步骤 | 核心纯函数回归保障，防止资源路径类缺陷复发 |
-| P2-B | 曲目数据抽离为 `src/data/tracks.ts` 并加类型守卫 | 纯重构，无行为变化 | 数据与 UI 解耦，便于后台化/远端化 |
-| P2-C | 引入 Playwright 冒烟测试：页面加载、播放按钮点击、切曲 | CI 可选跑 headed/smoke | 端到端交互回归保障 |
-| P2-D | ESLint（`typescript-eslint` + `react-hooks` 规则集）接入 CI | `pnpm add -D eslint eslint-plugin-react-hooks` | 静态拦截 hook 依赖等隐患 |
+| 编号 | 建议 | 落地方式 | 预期收益 | 状态 |
+| ---- | ---- | ---- | ---- | ---- |
+| P2-A | 引入 Vitest 单测 | 已执行：Vitest 5 + 3 个测试文件 8 用例（`formatTime`、`extractPalette` 降级、`isValidTrack` 守卫、音频/封面资源路径防 404 回归）；CI 新增 `pnpm test` 步骤 | 核心纯函数与资源路径回归保障 | ✅ 已执行（8/8 通过） |
+| P2-B | 曲目数据抽离 | 已执行：`src/data/tracks.ts`（`Track` 类型 + `isValidTrack` 类型守卫），App 仅消费数据模块 | 数据与 UI 解耦 | ✅ 已执行 |
+| P2-C | Playwright 冒烟测试 | 已执行：`e2e/smoke.spec.ts`（加载渲染 + 切曲交互 2 用例），CI 独立 `e2e` job 安装 Chromium 后执行 | 端到端交互回归保障 | ✅ 已执行（本地 2/2 通过） |
+| P2-D | ESLint 接入 CI | 已执行：ESLint 10 + typescript-eslint 8 + eslint-plugin-react-hooks 7（flat config），CI 新增 `pnpm lint` 步骤 | 静态拦截 hook 依赖等隐患 | ✅ 已执行（零错误） |
 
 ## 三、P3（低优先级：体验与工程增强）
 
-| 编号 | 建议 | 落地方式 | 预期收益 |
-| ---- | ---- | ---- | ---- |
-| P3-A | 播放列表持久化（localStorage 记忆上次曲目/音量） | 新增小模块，挂载时恢复 | 用户体验延续性 |
-| P3-B | `Web Audio API` 接入真实频谱驱动可视化 | 替换 `Visualizer` 的静态 bars 为 AnalyserNode 数据 | 律动条与真实音频同步 |
-| P3-C | PWA 支持（manifest + service worker） | `vite-plugin-pwa` | 离线可听、可安装 |
-| P3-D | 资源体积治理：`public/audio` mp3 与 README 顶图（624K/824K）体积较大 | 音频转码 AAC/Opus 双源、PNG 可转 WebP；`public/yyc3-icons` 若无多端打包需求可评估瘦身 | 首屏与仓库体积下降 |
-| P3-E | 发布自动化：tag → `pnpm build` → GitHub Pages / CloudBase 静态托管 | 新增 `release.yml` | 发版流程自动化 |
+| 编号 | 建议 | 落地方式 | 预期收益 | 状态 |
+| ---- | ---- | ---- | ---- | ---- |
+| P3-A | 播放状态持久化 | 已执行：localStorage `yyc3-aural-player-state` 记忆曲目索引/音量/静音记忆/增强态，读取带范围校验与隐私模式降级 | 用户体验延续性 | ✅ 已执行 |
+| P3-B | Web Audio 真实频谱驱动可视化 | 已执行：首次播放建立 `source → AnalyserNode(fftSize 64) → destination` 链路，rAF 映射 12 柱频级写入 `--bar-level`；链路失败自动降级 CSS 脉动动画 | 律动条与真实音频同步 | ✅ 已执行 |
+| P3-C | PWA 支持 | 已执行：`vite-plugin-pwa` 2.0（autoUpdate），manifest 使用 512px 应用图标；预缓存排除 `yyc3-icons/` 与全部音频（实测 15 entries / 2.88MB，audio 0） | 可安装、外壳离线可用 | ✅ 已执行 |
+| P3-D | 资源体积治理 | 未执行：音频转码需源文件授权与编码链路，README 顶图/中图须按任务要求保持原尺寸原格式 | 首屏与仓库体积下降 | 📋 暂缓（保留建议） |
+| P3-E | 发布自动化 | 已执行：`.github/workflows/release.yml`——推送 `v*` 标签触发，门禁（lint/typecheck/test/build）通过后打包 dist 并创建 GitHub Release（含自动 Release Notes） | 发版流程自动化 | ✅ 已执行 |
 
 ## 四、执行原则
 
-每项改进独立成 PR，遵循《YYC³ 团队通用-开发指南》质量门禁（`pnpm typecheck` 零错误 + `pnpm build` 通过，引入测试后加 `pnpm test` 全绿），小步合入，不与无关重构混合。
+每项改进独立成 PR，遵循《YYC³ 团队通用-开发指南》质量门禁（`pnpm lint` 零错误 + `pnpm typecheck` 零错误 + `pnpm test` 全绿 + `pnpm build` 通过 + `pnpm e2e` 冒烟通过），小步合入，不与无关重构混合。本次优化按同一仓库连续小步提交执行，门禁全部实测通过。
 
 ---
 
@@ -71,6 +71,7 @@ phase: planning
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-18 | 执行优化：P1-A/B、P2-A/B/C/D、P3-A/B/C/E 全部落地并实测，P3-D 暂缓保留；表格新增状态列 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建改进建议：P1–P3 分优先级可落地优化项与执行原则 | YYC³ Team |
 
 ---

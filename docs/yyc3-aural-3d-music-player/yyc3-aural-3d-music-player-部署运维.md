@@ -39,8 +39,11 @@ phase: deployment
 
 ```bash
 pnpm install --frozen-lockfile   # 依赖安装（锁文件一致性）
+pnpm lint                        # ESLint 零错误（门禁）
 pnpm typecheck                   # TypeScript 严格模式零错误（门禁）
-pnpm build                       # 生产构建 → dist/
+pnpm test                        # Vitest 单测全绿（门禁）
+pnpm build                       # 生产构建 → dist/（含 PWA 产物）
+pnpm e2e                         # Playwright 冒烟（CI 独立 job）
 pnpm preview                     # 本地验证生产构建
 ```
 
@@ -54,8 +57,10 @@ pnpm preview                     # 本地验证生产构建
 | ---- | ---- | ---- |
 | 触发 | push / pull_request → main | 分支保护建议开启"必须 CI 通过" |
 | 环境 | actions/checkout@v4 → pnpm 10.34.3 → Node 22（pnpm 缓存） | 与 `.mise.toml` 版本一致 |
-| 门禁 | `pnpm install --frozen-lockfile` → `pnpm typecheck` → `pnpm build` | 任一失败阻塞合并 |
-| 产物 | upload-artifact 上传 `dist/`，保留 7 天 | 便于失败排查与发布取用 |
+| quality | `pnpm install --frozen-lockfile` → `pnpm lint` → `pnpm typecheck` → `pnpm test` → `pnpm build` → upload-artifact 上传 `dist/`（保留 7 天） | 任一失败阻塞合并 |
+| e2e | `playwright install --with-deps chromium` → `pnpm e2e`（webServer 自动拉起 dev server）；失败上传 playwright-report | 端到端冒烟门禁 |
+
+发布 CI（`.github/workflows/release.yml`，推送 `v*` 标签触发）：质量门禁（lint/typecheck/test/build）→ 打包 `dist/` 为 zip → 创建 GitHub Release 并附产物与自动 Release Notes。
 
 安全基线：工作流不引用 issue/PR title/body 等不可信输入，无命令注入面。
 
@@ -73,7 +78,7 @@ pnpm preview                     # 本地验证生产构建
 
 1. 合入 `main` 且 CI 绿标
 2. `git tag vX.Y.Z && git push origin vX.Y.Z`
-3. CI 构建产物随 tag 上传（后续可加 release job，见 [改进建议](./yyc3-aural-3d-music-player-改进建议.md) P3-E）
+3. `release.yml` 自动执行门禁、打包 `dist/` 并创建 GitHub Release（含自动 Release Notes）
 4. 更新 README 徽章 Version 字段与各文档 front matter `version`
 
 ## 五、监控与告警建议
@@ -91,6 +96,7 @@ pnpm preview                     # 本地验证生产构建
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-18 | CI 扩展为 lint/typecheck/test/build + e2e 双 job；新增 release.yml 发布流水线说明 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建部署运维：构建流程、CI/CD 流水线、托管方案、发布流程与监控建议 | YYC³ Team |
 
 ---

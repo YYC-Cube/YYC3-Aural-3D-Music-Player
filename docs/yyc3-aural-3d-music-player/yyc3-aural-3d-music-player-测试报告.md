@@ -1,9 +1,9 @@
 ---
 file: yyc3-aural-3d-music-player-测试报告.md
-title: YYC³ Aural 3D Music Player 测试报告 — 构建 · 类型检查 · 产物验证
-description: YYC³ Aural 3D Music Player 测试报告 — 2026-12-18 实测记录：依赖安装、类型检查、生产构建与产物资源验证
+title: YYC³ Aural 3D Music Player 测试报告 — 构建 · 类型检查 · 测试 · 冒烟
+description: YYC³ Aural 3D Music Player 测试报告 — 2026-12-18 两轮实测记录：依赖安装、类型检查、ESLint、单测、生产构建、PWA 预缓存与 Playwright 冒烟
 author: YYC³ Team <admin@0379.email>
-version: v1.0.0
+version: v1.1.0
 created: 2026-12-18
 updated: 2026-12-18
 status: stable
@@ -16,7 +16,7 @@ project: yyc3-aural-3d-music-player
 phase: testing
 ---
 
-# YYC³ Aural 3D Music Player 测试报告 — 构建 · 类型检查 · 产物验证
+# YYC³ Aural 3D Music Player 测试报告 — 构建 · 类型检查 · 测试 · 冒烟
 
 > **_YYC³_**（YanYuCloudCube™ · 注册商标）
 > _言启象限 | 语枢未来_
@@ -94,16 +94,32 @@ dist/covers: cover-1.jpg … cover-5.jpg
 
 项目当前未引入单元测试框架（无 vitest/jest 依赖与配置）。本报告的质量结论基于 TypeScript 严格模式全量类型检查、生产构建与静态产物验证，均为真实执行结果。单元测试与 E2E 引入方案见 [改进建议](./yyc3-aural-3d-music-player-改进建议.md) P2 项；补充后应同步扩展 CI 工作流。
 
-## 五、结论
+## 五、第二轮测试：优化建议执行后（2026-12-18）
 
-当前代码库在 2026-12-18 的实测中：依赖安装、类型检查、生产构建全部通过，产物资源完整。质量门禁（`pnpm typecheck` 零错误 + `pnpm build` 通过）可作为 CI 与发版的稳定基线。
+执行 [改进建议](./yyc3-aural-3d-music-player-改进建议.md) P1–P3 各项后全量回归，环境同第一轮，新增依赖：Vitest 5.1.2、ESLint 10.17.0、typescript-eslint 8.76.0、eslint-plugin-react-hooks 7.1.1、Playwright 1.66.1、vite-plugin-pwa 2.0.0。
+
+| 序号 | 检查项 | 命令 | 结果 | 结论 |
+| ---- | ---- | ---- | ---- | ---- |
+| 01 | ESLint | `pnpm lint` | exit 0，零错误零警告 | ✅ 通过 |
+| 02 | 类型检查 | `pnpm typecheck` | exit 0（含 vitest/playwright 配置文件） | ✅ 通过 |
+| 03 | 单元测试 | `pnpm test` | 3 文件 8 用例全部通过（148ms） | ✅ 通过 |
+| 04 | 生产构建 | `pnpm build` | exit 0，PWA 产物 `sw.js` + `manifest.webmanifest` 生成 | ✅ 通过 |
+| 05 | PWA 预缓存审计 | 解析 `dist/sw.js` | 15 entries / 2.88MB；音频 0（排除生效）、封面 5 | ✅ 通过 |
+| 06 | E2E 冒烟 | `pnpm e2e`（Playwright Chromium） | 2 用例通过（2.3s）：加载渲染 + 切曲交互 | ✅ 通过 |
+
+单测覆盖：`formatTime` 边界（NaN/Infinity/进位）、`isValidTrack` 类型守卫（非法结构拒绝）、音频与封面路径与 `public/` 实际资源一一对应（防 404 回归）、`extractPalette` 加载失败降级。E2E 覆盖：品牌渲染、5 张轮播卡片、Playing 态唯一性、播放按钮可见、点击下一首切曲标题变化。
+
+## 六、结论
+
+第一轮确认基础质量门禁稳定；第二轮确认优化项全部落地后，五项门禁（lint / typecheck / test / build / e2e）全绿。CI（`ci.yml`）已同步扩展为 Lint → Typecheck → Test → Build 主流水线 + Playwright 冒烟独立 job；发布走 `release.yml`（v* 标签触发）。
 
 ---
 
 ## 变更历史
 
 | 版本 | 日期 | 变更内容 | 作者 |
-| ---- | ---- | -------- | ---- |
+| ---- | ---- | ---- | ---- |
+| v1.1.0 | 2026-12-18 | 新增第二轮实测：ESLint/单测/E2E/PWA 预缓存审计结果与门禁扩展说明 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建测试报告：实测安装/类型检查/构建/产物验证结果与测试缺口说明 | YYC³ Team |
 
 ---

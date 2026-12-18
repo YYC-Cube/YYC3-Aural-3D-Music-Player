@@ -52,13 +52,14 @@ phase: development
 
 | 模块 / 符号 | 位置 | 职责 |
 | ---- | ---- | ---- |
-| `tracks` | `src/App.tsx` | 曲目静态数据源：标题/歌手/专辑/封面/音频/三色色板 |
+| `tracks` / `Track` / `isValidTrack` | `src/data/tracks.ts` | 曲目静态数据源与类型守卫（数据与 UI 解耦） |
+| `formatTime` | `src/utils/format.ts` | 秒数 → `m:ss` 格式化纯函数 |
+| `extractPalette` | `src/utils/palette.ts` | Canvas 48×48 降采样封面取色，按亮度分 3 桶求均色，失败回退 `fallback` |
 | `Icon` | `src/App.tsx` | 内联 SVG 图标集（play/pause/prev/next/volume/mute/device/sliders/more） |
-| `formatTime` | `src/App.tsx` | 秒数 → `m:ss` 格式化 |
-| `extractPalette` | `src/App.tsx` | Canvas 48×48 降采样封面取色，按亮度分 3 桶求均色，失败回退 `fallback` |
-| `Visualizer` | `src/App.tsx` | 12 柱律动条可视化器，`is-playing` / `is-boosted` 状态驱动 |
-| `App` | `src/App.tsx` | 根组件：状态中枢、播放控制、3D 轮播手势、ARIA 无障碍 |
+| `Visualizer` | `src/App.tsx` | 12 柱律动条：Web Audio AnalyserNode 频谱驱动（rAF 写 `--bar-level`），失败降级 CSS 脉动动画 |
+| `App` | `src/App.tsx` | 根组件：状态中枢、播放控制、3D 轮播手势、ARIA 无障碍、持久化 |
 | `src/index.css` | 全局 | Tailwind 入口 + `@layer base` 全局样式 + 主题变量与动画 |
+| `vite-plugin-pwa` | `vite.config.ts` | PWA manifest + Service Worker（预缓存排除音频与多端图标） |
 
 ## 三、架构可视化
 
@@ -99,8 +100,10 @@ flowchart TD
 1. **选曲流**：用户点击轮播卡片 / 拖拽切换 / 键盘 `←` `→` → `changeTrack` / `next` / `previous` 更新 `activeIndex`。
 2. **加载流**：`activeIndex` 变化的 `useEffect` 将 `audio.src` 设为当前曲目、`audio.load()`、复位进度；若 `shouldPlayRef.current` 为真则自动 `play()`。
 3. **取色流**：`extractPalette` 加载封面 → Canvas 降采样 → 亮度分桶均色 → 追加进 `backgrounds`（`slice(-2)` 双缓冲）→ CSS 变量 `--color-a/b/c` 驱动环境光渐变，旧背景淡出。
-4. **进度流**：`<audio>` 的 `timeupdate` / `durationchange` / `ended` 事件同步 `progress` / `duration` 状态，`ended` 触发 `next` 顺序播放。
-5. **音量流**：`setAudioVolume` 同步 `audio.volume` / `audio.muted` 与 UI 状态；静音前记忆 `previousVolume` 用于恢复。
+4. **频谱流**：首次用户手势播放时建立 `MediaElementSource → AnalyserNode(fftSize 64) → destination` 链路；`Visualizer` 内 rAF 循环按 12 组求频级均值写入每柱 `--bar-level` CSS 变量；链路建立失败或暂停时回退 CSS 脉动动画。
+5. **持久化流**：`trackIndex` / `volume` / `previousVolume` / `boosted` 变化即写入 localStorage `yyc3-aural-player-state`；启动时惰性读取并做范围校验，隐私模式等异常静默降级。
+6. **进度流**：`<audio>` 的 `timeupdate` / `durationchange` / `ended` 事件同步 `progress` / `duration` 状态，`ended` 触发 `next` 顺序播放。
+7. **音量流**：`setAudioVolume` 同步 `audio.volume` / `audio.muted` 与 UI 状态；静音前记忆 `previousVolume` 用于恢复。
 
 ## 五、交互架构
 
@@ -128,6 +131,7 @@ flowchart TD
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-18 | 同步优化架构：模块抽离（data/utils）、频谱流与持久化流、PWA 接入说明 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建架构说明：模块结构、数据流、交互架构与关键实现要点 | YYC³ Team |
 
 ---

@@ -7,58 +7,9 @@ import {
   useRef,
   useState,
 } from "react";
-
-type Track = {
-  title: string;
-  artist: string;
-  album: string;
-  cover: string;
-  audio: string;
-  colors: [string, string, string];
-};
-
-const tracks: Track[] = [
-  {
-    title: "不必完美",
-    artist: "沫言",
-    album: "Aural Collection",
-    cover: "/covers/cover-1.jpg",
-    audio: "/audio/沫言 - 不必完美.mp3",
-    colors: ["#9a261b", "#321111", "#100809"],
-  },
-  {
-    title: "昨日的酒",
-    artist: "沫言",
-    album: "Aural Collection",
-    cover: "/covers/cover-2.jpg",
-    audio: "/audio/沫言 - 昨日的酒.mp3",
-    colors: ["#27839b", "#123f58", "#07131d"],
-  },
-  {
-    title: "永远宝贝",
-    artist: "沫言",
-    album: "Aural Collection",
-    cover: "/covers/cover-3.jpg",
-    audio: "/audio/沫言 - 永远宝贝.mp3",
-    colors: ["#d6b88f", "#264b95", "#0c142b"],
-  },
-  {
-    title: "男人的难",
-    artist: "沫言",
-    album: "Aural Collection",
-    cover: "/covers/cover-4.jpg",
-    audio: "/audio/沫言 - 男人的难.mp3",
-    colors: ["#c07b2d", "#433019", "#110d09"],
-  },
-  {
-    title: "为何如此疲惫",
-    artist: "沫言",
-    album: "Aural Collection",
-    cover: "/covers/cover-5.jpg",
-    audio: "/audio/沫言 - 为何如此疲惫.mp3",
-    colors: ["#7b4da2", "#35265f", "#0b0b22"],
-  },
-];
+import { tracks, type Track } from "@/data/tracks";
+import { extractPalette } from "@/utils/palette";
+import { formatTime } from "@/utils/format";
 
 type IconName =
   | "previous"
@@ -70,6 +21,53 @@ type IconName =
   | "device"
   | "sliders"
   | "more";
+
+const STORAGE_KEY = "yyc3-aural-player-state";
+
+type PersistedState = {
+  trackIndex: number;
+  volume: number;
+  previousVolume: number;
+  boosted: boolean;
+};
+
+function readPersistedState(): Partial<PersistedState> | null {
+  try {
+    const raw = window.localStorage.getItem(STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as Record<string, unknown>;
+    return {
+      trackIndex:
+        typeof parsed.trackIndex === "number" &&
+        Number.isInteger(parsed.trackIndex) &&
+        parsed.trackIndex >= 0 &&
+        parsed.trackIndex < tracks.length
+          ? parsed.trackIndex
+          : undefined,
+      volume:
+        typeof parsed.volume === "number" && parsed.volume >= 0 && parsed.volume <= 1
+          ? parsed.volume
+          : undefined,
+      previousVolume:
+        typeof parsed.previousVolume === "number" &&
+        parsed.previousVolume > 0 &&
+        parsed.previousVolume <= 1
+          ? parsed.previousVolume
+          : undefined,
+      boosted: typeof parsed.boosted === "boolean" ? parsed.boosted : undefined,
+    };
+  } catch {
+    return null;
+  }
+}
+
+function writePersistedState(state: PersistedState) {
+  try {
+    window.localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+  } catch {
+    // 隐私模式等场景 localStorage 不可用时静默降级
+  }
+}
 
 function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   const common = {
@@ -146,85 +144,97 @@ function Icon({ name, size = 20 }: { name: IconName; size?: number }) {
   );
 }
 
-function formatTime(value: number) {
-  if (!Number.isFinite(value)) return "0:00";
-  const minutes = Math.floor(value / 60);
-  return `${minutes}:${Math.floor(value % 60).toString().padStart(2, "0")}`;
-}
+type VisualizerProps = {
+  playing: boolean;
+  boosted: boolean;
+  spectrum: boolean;
+  analyserRef: React.RefObject<AnalyserNode | null>;
+};
 
-function extractPalette(src: string, fallback: string[]) {
-  return new Promise<string[]>((resolve) => {
-    const image = new Image();
-    image.crossOrigin = "anonymous";
-    image.onload = () => {
-      try {
-        const canvas = document.createElement("canvas");
-        canvas.width = 48;
-        canvas.height = 48;
-        const context = canvas.getContext("2d", { willReadFrequently: true });
-        if (!context) return resolve(fallback);
-        context.drawImage(image, 0, 0, 48, 48);
-        const pixels = context.getImageData(0, 0, 48, 48).data;
-        const buckets = Array.from({ length: 3 }, () => [0, 0, 0, 0]);
-        for (let i = 0; i < pixels.length; i += 16) {
-          const r = pixels[i];
-          const g = pixels[i + 1];
-          const b = pixels[i + 2];
-          const lightness = (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
-          const bucket = lightness > 155 ? 0 : lightness > 70 ? 1 : 2;
-          buckets[bucket][0] += r;
-          buckets[bucket][1] += g;
-          buckets[bucket][2] += b;
-          buckets[bucket][3] += 1;
+const BAR_COUNT = 12;
+
+function Visualizer({ playing, boosted, spectrum, analyserRef }: VisualizerProps) {
+  const bars = useMemo(() => [35, 70, 48, 88, 58, 100, 66, 44, 82, 54, 76, 38], []);
+  const barRefs = useRef<Array<HTMLElement | null>>([]);
+
+  useEffect(() => {
+    if (!playing || !spectrum) return;
+    let raf = 0;
+    let samples = new Uint8Array(0);
+    const tick = () => {
+      const analyser = analyserRef.current;
+      if (analyser) {
+        if (samples.length !== analyser.frequencyBinCount) {
+          samples = new Uint8Array(analyser.frequencyBinCount);
         }
-        resolve(
-          buckets.map((bucket, index) => {
-            if (!bucket[3]) return fallback[index];
-            const [r, g, b, count] = bucket;
-            return `rgb(${Math.round(r / count)}, ${Math.round(g / count)}, ${Math.round(b / count)})`;
-          }),
-        );
-      } catch {
-        resolve(fallback);
+        analyser.getByteFrequencyData(samples);
+        const gain = boosted ? 1.25 : 1;
+        for (let i = 0; i < BAR_COUNT; i++) {
+          const start = Math.floor((i * samples.length) / BAR_COUNT);
+          const end = Math.floor(((i + 1) * samples.length) / BAR_COUNT);
+          let sum = 0;
+          for (let j = start; j < end; j++) sum += samples[j];
+          const level = (sum / Math.max(1, end - start) / 255) * gain;
+          const clamped = Math.min(1, Math.max(0.22, level));
+          barRefs.current[i]?.style.setProperty("--bar-level", clamped.toFixed(3));
+        }
+      }
+      raf = requestAnimationFrame(tick);
+    };
+    raf = requestAnimationFrame(tick);
+    const currentBars = barRefs.current;
+    return () => {
+      cancelAnimationFrame(raf);
+      for (let i = 0; i < BAR_COUNT; i++) {
+        currentBars[i]?.style.removeProperty("--bar-level");
       }
     };
-    image.onerror = () => resolve(fallback);
-    image.src = src;
-  });
-}
+  }, [playing, boosted, spectrum, analyserRef]);
 
-function Visualizer({ playing, boosted }: { playing: boolean; boosted: boolean }) {
-  const bars = useMemo(() => [35, 70, 48, 88, 58, 100, 66, 44, 82, 54, 76, 38], []);
   return (
-    <div className={`visualizer ${playing ? "is-playing" : ""} ${boosted ? "is-boosted" : ""}`} aria-hidden="true">
+    <div
+      className={`visualizer ${playing ? "is-playing" : ""} ${boosted ? "is-boosted" : ""} ${playing && !spectrum ? "is-animated" : ""}`}
+      aria-hidden="true"
+    >
       {bars.map((height, index) => (
-        <i key={index} style={{ "--bar-height": `${height}%`, "--delay": `${-index * 0.09}s` } as CSSProperties} />
+        <i
+          key={index}
+          ref={(node) => {
+            barRefs.current[index] = node;
+          }}
+          style={{ "--bar-height": `${height}%`, "--delay": `${-index * 0.09}s` } as CSSProperties}
+        />
       ))}
     </div>
   );
 }
 
 function App() {
+  const [persisted] = useState(() => readPersistedState() ?? {});
   const audioRef = useRef<HTMLAudioElement>(null);
   const shouldPlayRef = useRef(false);
   const dragStart = useRef<number | null>(null);
   const dragged = useRef(false);
-  const [activeIndex, setActiveIndex] = useState(2);
+  const audioContextRef = useRef<AudioContext | null>(null);
+  const analyserRef = useRef<AnalyserNode | null>(null);
+  const [activeIndex, setActiveIndex] = useState(persisted.trackIndex ?? 2);
   const [playing, setPlaying] = useState(false);
   const [progress, setProgress] = useState(0);
   const [duration, setDuration] = useState(0);
-  const [volume, setVolume] = useState(0.72);
-  const [previousVolume, setPreviousVolume] = useState(0.72);
+  const [volume, setVolume] = useState(persisted.volume ?? 0.72);
+  const [previousVolume, setPreviousVolume] = useState(persisted.previousVolume ?? 0.72);
   const [dragOffset, setDragOffset] = useState(0);
   const [error, setError] = useState("");
-  const [boosted, setBoosted] = useState(false);
+  const [boosted, setBoosted] = useState(persisted.boosted ?? false);
+  const [spectrum, setSpectrum] = useState(false);
   const [notice, setNotice] = useState("");
   const [menuOpen, setMenuOpen] = useState(false);
+  const [dragActive, setDragActive] = useState(false);
   const [backgrounds, setBackgrounds] = useState([
-    { id: 0, colors: tracks[2].colors as string[] },
+    { id: 0, colors: tracks[persisted.trackIndex ?? 2].colors as string[] },
   ]);
 
-  const activeTrack = tracks[activeIndex];
+  const activeTrack: Track = tracks[activeIndex];
 
   const changeTrack = useCallback((index: number, autoPlay = true) => {
     shouldPlayRef.current = autoPlay;
@@ -253,9 +263,7 @@ function App() {
 
   useEffect(() => {
     extractPalette(activeTrack.cover, activeTrack.colors).then((colors) => {
-      setBackgrounds((current) =>
-        [...current, { id: Date.now(), colors }].slice(-2),
-      );
+      setBackgrounds((current) => [...current, { id: Date.now(), colors }].slice(-2));
     });
   }, [activeTrack]);
 
@@ -280,6 +288,63 @@ function App() {
   }, [activeTrack]);
 
   useEffect(() => {
+    const timer = notice ? window.setTimeout(() => setNotice(""), 1800) : 0;
+    return () => window.clearTimeout(timer);
+  }, [notice]);
+
+  useEffect(() => {
+    writePersistedState({ trackIndex: activeIndex, volume, previousVolume, boosted });
+  }, [activeIndex, volume, previousVolume, boosted]);
+
+  useEffect(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    audio.volume = volume;
+    audio.muted = volume === 0;
+  }, [volume]);
+
+  /** 首次播放时建立 Web Audio 频谱链路：source → analyser → destination */
+  const ensureAudioGraph = useCallback(() => {
+    if (audioContextRef.current) {
+      void audioContextRef.current.resume().catch(() => {});
+      return;
+    }
+    try {
+      const audio = audioRef.current;
+      if (!audio) return;
+      const AudioContextCtor =
+        window.AudioContext ??
+        (window as unknown as { webkitAudioContext?: typeof AudioContext }).webkitAudioContext;
+      if (!AudioContextCtor) return;
+      const context = new AudioContextCtor();
+      const source = context.createMediaElementSource(audio);
+      const analyser = context.createAnalyser();
+      analyser.fftSize = 64;
+      analyser.smoothingTimeConstant = 0.72;
+      source.connect(analyser);
+      analyser.connect(context.destination);
+      audioContextRef.current = context;
+      analyserRef.current = analyser;
+      setSpectrum(true);
+    } catch {
+      // 频谱链路建立失败时保持 CSS 动画降级
+    }
+  }, []);
+
+  const togglePlayback = useCallback(() => {
+    const audio = audioRef.current;
+    if (!audio) return;
+    if (audio.paused) {
+      shouldPlayRef.current = true;
+      ensureAudioGraph();
+      audio.play().catch(() => setError("This audio could not be played."));
+    } else {
+      shouldPlayRef.current = false;
+      audio.pause();
+    }
+  }, [ensureAudioGraph]);
+
+  useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement;
       if (target.tagName === "INPUT") return;
@@ -292,28 +357,12 @@ function App() {
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
-  });
-
-  useEffect(() => {
-    const timer = notice ? window.setTimeout(() => setNotice(""), 1800) : 0;
-    return () => window.clearTimeout(timer);
-  }, [notice]);
-
-  const togglePlayback = useCallback(() => {
-    const audio = audioRef.current;
-    if (!audio) return;
-    if (audio.paused) {
-      shouldPlayRef.current = true;
-      audio.play().catch(() => setError("This audio could not be played."));
-    } else {
-      shouldPlayRef.current = false;
-      audio.pause();
-    }
-  }, []);
+  }, [next, previous, togglePlayback]);
 
   const onPointerDown = (event: ReactPointerEvent<HTMLDivElement>) => {
     dragStart.current = event.clientX;
     dragged.current = false;
+    setDragActive(true);
     event.currentTarget.setPointerCapture(event.pointerId);
   };
 
@@ -324,14 +373,21 @@ function App() {
     setDragOffset(Math.max(-120, Math.min(120, distance)));
   };
 
+  const endDrag = () => {
+    dragStart.current = null;
+    setDragActive(false);
+    setDragOffset(0);
+  };
+
   const onPointerUp = (event: ReactPointerEvent<HTMLDivElement>) => {
     if (dragStart.current === null) return;
     const distance = event.clientX - dragStart.current;
     if (distance < -48) next();
     if (distance > 48) previous();
-    dragStart.current = null;
-    setDragOffset(0);
+    endDrag();
   };
+
+  const resetDrag = () => endDrag();
 
   const getPosition = (index: number) => {
     let offset = index - activeIndex;
@@ -406,14 +462,11 @@ function App() {
 
       <section className="experience">
         <div
-          className={`carousel ${dragStart.current !== null ? "is-dragging" : ""}`}
+          className={`carousel ${dragActive ? "is-dragging" : ""}`}
           onPointerDown={onPointerDown}
           onPointerMove={onPointerMove}
           onPointerUp={onPointerUp}
-          onPointerCancel={() => {
-            dragStart.current = null;
-            setDragOffset(0);
-          }}
+          onPointerCancel={resetDrag}
           aria-label="Album carousel"
         >
           {tracks.map((track, index) => {
@@ -425,7 +478,11 @@ function App() {
               <button
                 key={track.title}
                 className={`album-card position-${position} ${position === 0 ? "is-active" : ""}`}
-                style={{ transform, zIndex: 10 - absolute, opacity: absolute === 2 ? 0.52 : position === 0 ? 1 : 0.76 }}
+                style={{
+                  transform,
+                  zIndex: 10 - absolute,
+                  opacity: absolute === 2 ? 0.52 : position === 0 ? 1 : 0.76,
+                }}
                 onClick={() => {
                   if (!dragged.current && index !== activeIndex) changeTrack(index);
                 }}
@@ -455,7 +512,11 @@ function App() {
             <button className="icon-button" onClick={previous} aria-label="Previous track">
               <Icon name="previous" size={21} />
             </button>
-            <button className="play-button" onClick={togglePlayback} aria-label={playing ? "Pause" : "Play"}>
+            <button
+              className="play-button"
+              onClick={togglePlayback}
+              aria-label={playing ? "Pause" : "Play"}
+            >
               <Icon name={playing ? "pause" : "play"} size={22} />
             </button>
             <button className="icon-button" onClick={next} aria-label="Next track">
@@ -469,15 +530,38 @@ function App() {
               <strong>{activeTrack.title}</strong>
               <span>{activeTrack.artist}</span>
             </div>
-            <Visualizer playing={playing} boosted={boosted} />
+            <Visualizer
+              playing={playing}
+              boosted={boosted}
+              spectrum={spectrum}
+              analyserRef={analyserRef}
+            />
             <div className="more-wrap">
-              <button className="tiny-button" onClick={() => setMenuOpen((open) => !open)} aria-label="More options">
+              <button
+                className="tiny-button"
+                onClick={() => setMenuOpen((open) => !open)}
+                aria-label="More options"
+              >
                 <Icon name="more" size={18} />
               </button>
               {menuOpen && (
                 <div className="mini-menu">
-                  <button onClick={() => { setMenuOpen(false); setNotice("Added to your collection"); }}>Add to collection</button>
-                  <button onClick={() => { setMenuOpen(false); setNotice("Track details copied"); }}>Copy track details</button>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setNotice("Added to your collection");
+                    }}
+                  >
+                    Add to collection
+                  </button>
+                  <button
+                    onClick={() => {
+                      setMenuOpen(false);
+                      setNotice("Track details copied");
+                    }}
+                  >
+                    Copy track details
+                  </button>
                 </div>
               )}
             </div>
@@ -489,20 +573,35 @@ function App() {
               step="0.01"
               value={Math.min(progress, duration || 1)}
               onChange={(event) => seek(Number(event.target.value))}
-              style={{ "--progress": `${duration ? (progress / duration) * 100 : 0}%` } as CSSProperties}
+              style={
+                { "--progress": `${duration ? (progress / duration) * 100 : 0}%` } as CSSProperties
+              }
               aria-label="Seek track"
             />
           </div>
 
           <div className="player-tools">
-            <button className="icon-button tool-device" onClick={() => setNotice("Playing on this device")} aria-label="Audio output">
+            <button
+              className="icon-button tool-device"
+              onClick={() => setNotice("Playing on this device")}
+              aria-label="Audio output"
+            >
               <Icon name="device" size={20} />
             </button>
-            <button className={`icon-button tool-eq ${boosted ? "is-on" : ""}`} onClick={() => setBoosted((value) => !value)} aria-label="Toggle visualizer intensity" aria-pressed={boosted}>
+            <button
+              className={`icon-button tool-eq ${boosted ? "is-on" : ""}`}
+              onClick={() => setBoosted((value) => !value)}
+              aria-label="Toggle visualizer intensity"
+              aria-pressed={boosted}
+            >
               <Icon name="sliders" size={20} />
             </button>
             <div className="volume-control">
-              <button className="icon-button" onClick={toggleMute} aria-label={volume ? "Mute" : "Unmute"}>
+              <button
+                className="icon-button"
+                onClick={toggleMute}
+                aria-label={volume ? "Mute" : "Unmute"}
+              >
                 <Icon name={volume ? "volume" : "muted"} size={21} />
               </button>
               <input

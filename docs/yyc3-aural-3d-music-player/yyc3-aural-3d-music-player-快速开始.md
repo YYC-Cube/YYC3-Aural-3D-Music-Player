@@ -60,9 +60,12 @@ pnpm dev            # 启动开发服务器
 | 命令 | 说明 |
 | ---- | ---- |
 | `pnpm dev` | 启动 Vite 开发服务器（端口 8443，HMR） |
-| `pnpm build` | 生产构建，输出到 `dist/` |
+| `pnpm build` | 生产构建，输出到 `dist/`（含 PWA `sw.js` / `manifest.webmanifest`） |
 | `pnpm preview` | 本地预览生产构建 |
 | `pnpm typecheck` | `tsc --noEmit` 全量类型检查（质量门禁） |
+| `pnpm lint` | ESLint（typescript-eslint + react-hooks）静态检查（质量门禁） |
+| `pnpm test` | Vitest 单元测试（质量门禁） |
+| `pnpm e2e` | Playwright 冒烟测试（自动拉起 dev server，需先 `playwright install chromium`） |
 | `pnpm format` | oxfmt 格式化 |
 
 ## 四、调试指南
@@ -81,8 +84,11 @@ A：服务器 `strictPort: true` 不会自动换端口。释放 8443（`lsof -i 
 **Q：自动播放被浏览器拦截？**
 A：浏览器自动播放策略限制无用户手势的播放。组件已处理：播放失败时提示 "Playback could not start. Tap play to try again."，点击播放按钮即可。
 
+**Q：为什么要有测试框架与门禁脚本？**
+A：`pnpm lint` + `pnpm typecheck` + `pnpm test` + `pnpm build` + `pnpm e2e` 五项门禁已在 CI（`.github/workflows/ci.yml`）同步执行，本地结果与远程一致。
+
 **Q：添加新曲目？**
-A：将音频放入 `public/audio/`、封面放入 `public/covers/`，然后在 `src/App.tsx` 的 `tracks` 数组追加一条记录（含 `colors` 三色色板）。
+A：将音频放入 `public/audio/`、封面放入 `public/covers/`，然后在 `src/data/tracks.ts` 的 `tracks` 数组追加一条记录（含 `colors` 三色色板）；单测会自动校验新路径与实际资源对应，不匹配即失败。
 
 **Q：为什么 `package.json` 里没有测试框架？**
 A：当前版本以 `typecheck + build` 作为质量门禁（CI 同步执行）；单测引入计划见 [改进建议](./yyc3-aural-3d-music-player-改进建议.md) P2 项。
@@ -93,6 +99,7 @@ A：当前版本以 `typecheck + build` 作为质量门禁（CI 同步执行）�
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-18 | 命令速查补充 lint/test/e2e 门禁；常见问题同步 tracks 数据抽离与五项门禁 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 新建快速开始：环境要求、命令速查、调试指南与常见问题 | YYC³ Team |
 
 ---

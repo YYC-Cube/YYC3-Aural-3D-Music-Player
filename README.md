@@ -19,6 +19,9 @@ _万象归元于云枢 | 深栈智启新纪元_
 ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-06B6D4?style=flat-square&logo=tailwindcss&logoColor=white)
 ![pnpm](https://img.shields.io/badge/pnpm-10-F69220?style=flat-square&logo=pnpm&logoColor=white)
 ![Docs](https://img.shields.io/badge/Docs-标规对齐-2EA043?style=flat-square&logo=gitbook&logoColor=white)
+![Tests](https://img.shields.io/badge/Tests-8%20unit%20%2B%202%20e2e-2EA043?style=flat-square&logo=vitest&logoColor=white)
+![Lint](https://img.shields.io/badge/Lint-ESLint%2010-4B32C3?style=flat-square&logo=eslint&logoColor=white)
+![PWA](https://img.shields.io/badge/PWA-Ready-5A0FC8?style=flat-square&logo=pwa&logoColor=white)
 ![PRs Welcome](https://img.shields.io/badge/PRs-Welcome-2EA043?style=flat-square&logo=github&logoColor=white)
 ![Code of Conduct](https://img.shields.io/badge/Code_of_Conduct-v2.1-8A2BE2?style=flat-square)
 ![Security Policy](https://img.shields.io/badge/Security_Policy-Report-2EA043?style=flat-square)
@@ -43,8 +46,10 @@ _万象归元于云枢 | 深栈智启新纪元_
 
 - **3D 专辑轮播**：透视 + 旋转 + 深度缩放的封面流，支持指针拖拽滑动切换
 - **封面取色环境光**：Canvas 提取专辑主色，双缓冲渐变背景平滑过渡
-- **实时可视化器**：播放态律动条，支持强度增强模式
+- **真实频谱可视化**：Web Audio AnalyserNode 驱动 12 柱律动条，失败自动降级 CSS 动画
 - **完整播放控制**：播放/暂停、上一首/下一首（3 秒内回退重播）、进度拖拽、音量与静音记忆
+- **播放状态持久化**：localStorage 记忆曲目/音量/增强态（含隐私模式降级）
+- **PWA 就绪**：可安装、应用外壳离线可用（vite-plugin-pwa，音频不入预缓存）
 - **无障碍与键盘**：全部控件带 ARIA 标签，`←`/`→` 切曲、空格播放/暂停
 - **响应式设计**：桌面、平板、移动端统一适配
 
@@ -62,8 +67,11 @@ pnpm install
 pnpm dev
 
 # 4. 质量门禁
+pnpm lint        # ESLint 零错误
 pnpm typecheck   # tsc --noEmit 零错误
-pnpm build       # 生产构建
+pnpm test        # Vitest 单测全绿
+pnpm build       # 生产构建（含 PWA 产物）
+pnpm e2e         # Playwright 冒烟（自动拉起 dev server）
 
 # 5. 预览生产构建
 pnpm preview
@@ -189,16 +197,21 @@ git clone https://github.com/YYC-Cube/YYC3-Aural-3D-Music-Player.git
 cd YYC3-Aural-3D-Music-Player
 pnpm install      # Node 22 + pnpm 10
 pnpm dev          # dev server on port 8443
+pnpm lint         # ESLint
 pnpm typecheck    # zero-error gate
-pnpm build        # production build
+pnpm test         # Vitest unit tests
+pnpm build        # production build (PWA artifacts included)
+pnpm e2e          # Playwright smoke tests
 ```
 
 ### Key Features
 
 - **3D album carousel** with perspective, rotation, depth scaling, and pointer-drag switching
 - **Artwork palette extraction** driving smoothly cross-fading ambient backgrounds
-- **Live visualizer** with an intensity boost mode
+- **Real-spectrum visualizer**: a Web Audio AnalyserNode drives 12 bars, with CSS-animation fallback
 - **Full playback control**: play/pause, prev/next with 3-second rewind, seek, volume with mute memory
+- **State persistence**: localStorage remembers track/volume/boost (with private-mode degradation)
+- **PWA ready**: installable, offline app shell (vite-plugin-pwa, audio excluded from precache)
 - **Accessibility**: ARIA labels on all controls; `←`/`→` for track switching, `Space` for play/pause
 - **Responsive** across desktop, tablet, and mobile
 
@@ -216,6 +229,7 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CO
 
 | 版本 | 日期 | 变更内容 | 作者 |
 | ---- | ---- | -------- | ---- |
+| v1.1.0 | 2026-12-18 | 执行优化建议：频谱可视化、状态持久化、PWA、Vitest/ESLint/Playwright 门禁、发布自动化；徽章与特性同步更新 | YYC³ Team |
 | v1.0.0 | 2026-12-18 | 建立双语 README：顶图与中图、徽章体系、Mermaid 架构可视化、文档导航、社区健康文件入口 | YYC³ Team |
 
 ---
