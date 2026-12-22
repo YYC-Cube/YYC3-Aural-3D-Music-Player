@@ -29,6 +29,7 @@ _万象归元于云枢 | 深栈智启新纪元_
 [快速开始](#-快速开始) · [架构总览](#-架构总览) · [开发者文档](#-开发者文档导航) · [贡献指南](CONTRIBUTING.md) · [安全政策](SECURITY.md)
 
 [![中文](https://img.shields.io/badge/中文-中文-8A2BE2?style=flat-square)](#-中文) [![English](https://img.shields.io/badge/English-English-3C2BD9?style=flat-square)](#-english)
+[![Coverage](https://img.shields.io/badge/coverage-53%25-yellow)](./vitest.config.ts) <!-- yyc3:coverage-badge -->
 
 </div>
 
