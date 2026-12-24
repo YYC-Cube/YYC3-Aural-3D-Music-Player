@@ -1,10 +1,15 @@
 {
-  "description": "Explore and play a curated playlist in an immersive 3D album carousel with responsive controls and artwork-inspired ambient backgrounds.",
+  "description": "沉浸式 3D 专辑轮播音乐播放器，支持封面取色环境光、实时频谱与多端适配。",
   "robots": {
     "index": false
   },
   "accessibility": {
     "addBypassLinks": false,
     "ignoreReducedMotion": false
+  },
+  "title": "YYC³ Aural · 3D 音乐播放器",
+  "language": "zh-CN",
+  "icons": {
+    "icon": "/yyc3-icons/favicon/favicon.ico"
   }
 }

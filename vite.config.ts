@@ -25,17 +25,24 @@ export default defineConfig(({ mode }) => {
         registerType: "autoUpdate",
         includeAssets: ["yyc3-icons/favicon/favicon.ico"],
         manifest: {
-          name: "YYC³ Aural · 3D Music Player",
+          name: "YYC³ Aural · 3D 音乐播放器",
           short_name: "Aural",
           description: "YYC³ 沉浸式 3D 音乐播放器：专辑轮播、封面取色环境光与实时可视化",
+          lang: "zh-CN",
           theme_color: "#09090b",
           background_color: "#09090b",
           display: "standalone",
           start_url: "/",
           icons: [
             {
-              src: "/yyc3-icons/web/favicon-512.png",
-              sizes: "512x512",
+              src: "/yyc3-icons/favicon/favicon-48x48.png",
+              sizes: "48x48",
+              type: "image/png",
+              purpose: "any",
+            },
+            {
+              src: "/yyc3-icons/favicon/favicon-96x96.png",
+              sizes: "96x96",
               type: "image/png",
               purpose: "any",
             },
@@ -43,7 +50,13 @@ export default defineConfig(({ mode }) => {
               src: "/yyc3-icons/web/favicon-192.png",
               sizes: "192x192",
               type: "image/png",
-              purpose: "maskable",
+              purpose: "any",
+            },
+            {
+              src: "/yyc3-icons/web/favicon-512.png",
+              sizes: "512x512",
+              type: "image/png",
+              purpose: "any maskable",
             },
           ],
         },
@@ -122,7 +135,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
     return html.replace(`<!-- ${slotName} -->`, content);
   }
 
-  const title = config.title ?? "Figma Make App";
+  const title = config.title ?? "YYC³ 应用";
   const description = config.description ?? "";
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
