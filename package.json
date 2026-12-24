@@ -3,7 +3,19 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
-  "keywords": ["yyc3-aural-3d-music-player", "3d-audio", "ai-family", "coverage-gated", "music-app", "music-player", "spatial-audio", "typescript", "web-audio", "yanyucloudcube", "yyc3"],
+  "keywords": [
+    "yyc3-aural-3d-music-player",
+    "3d-audio",
+    "ai-family",
+    "coverage-gated",
+    "music-app",
+    "music-player",
+    "spatial-audio",
+    "typescript",
+    "web-audio",
+    "yanyucloudcube",
+    "yyc3"
+  ],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
@@ -18,6 +30,7 @@
     "coverage:badge": "node scripts/update-coverage-badge.mjs"
   },
   "dependencies": {
+    "@yyc3/i18n-core": "3.6.1",
     "react": "^19.0.0",
     "react-dom": "^19.0.0"
   },

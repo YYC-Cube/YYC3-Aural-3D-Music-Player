@@ -12,6 +12,9 @@ importers:
 
   .:
     dependencies:
+      '@yyc3/i18n-core':
+        specifier: 3.6.1
+        version: 3.6.1
       react:
         specifier: ^19.0.0
         version: 19.2.4
@@ -1332,6 +1335,15 @@ packages:
 
   '@vitest/spy@5.1.2':
     resolution: {integrity: sha512-PQl0/3+p9GaY71+MHywN6oyHfLhVDD5kcbm7oNRldA2F0ExMU3S8RQdnpteJ9gFAdK5P6KCgE6LqCpUgy57KzA==}
+
+  '@yyc3/i18n-core@3.6.1':
+    resolution: {integrity: sha512-rywlXBlqmzrmNO7uVe8YFEIRIxjeFLi+wuvgI3RfbO/yqhYZ129VfSDo+Hchz5F5AZAY7qIMDJnKEwaZz6xvrw==}
+    engines: {node: '>=20.19.0'}
+    peerDependencies:
+      lit: ^3.0.0
+    peerDependenciesMeta:
+      lit:
+        optional: true
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -3938,6 +3950,8 @@ snapshots:
       vite: 8.1.7(@types/node@22.19.17)(jiti@2.6.1)(terser@5.51.4)
 
   '@vitest/spy@5.1.2': {}
+
+  '@yyc3/i18n-core@3.6.1': {}
 
   acorn-jsx@5.3.2(acorn@8.19.2):
     dependencies:
