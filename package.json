@@ -3,6 +3,7 @@
   "version": "1.2.0",
   "private": true,
   "type": "module",
+  "keywords": ["yyc3-aural-3d-music-player", "3d-audio", "ai-family", "coverage-gated", "music-app", "music-player", "spatial-audio", "typescript", "web-audio", "yanyucloudcube", "yyc3"],
   "scripts": {
     "dev": "vite",
     "build": "vite build",
