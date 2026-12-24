@@ -23,7 +23,7 @@ export default defineConfig(({ mode }) => {
       tailwindcss(),
       VitePWA({
         registerType: "autoUpdate",
-        includeAssets: ["favicon.png"],
+        includeAssets: ["yyc3-icons/favicon/favicon.ico"],
         manifest: {
           name: "YYC³ Aural · 3D Music Player",
           short_name: "Aural",
@@ -34,14 +34,14 @@ export default defineConfig(({ mode }) => {
           start_url: "/",
           icons: [
             {
-              src: "/yyc3-icons/android/playstore-icon.png",
+              src: "/yyc3-icons/web/favicon-512.png",
               sizes: "512x512",
               type: "image/png",
               purpose: "any",
             },
             {
-              src: "/favicon.png",
-              sizes: "128x128",
+              src: "/yyc3-icons/web/favicon-192.png",
+              sizes: "192x192",
               type: "image/png",
               purpose: "maskable",
             },
@@ -126,7 +126,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
   const description = config.description ?? "";
   // Imported HTML keeps its own favicon. New Makes use PNG because Google Search does not
   // support SVG favicons, even though browsers do.
-  const favicon = config.icons?.icon ?? "/favicon.png";
+  const favicon = config.icons?.icon ?? '/yyc3-icons/favicon/favicon.ico';
   const socialImage = config.openGraph?.image ?? "";
   const language = sanitizeHtmlValue(config.language) || "en";
   const googleAnalyticsId = sanitizeHtmlValue(config.analytics?.googleAnalyticsId);
@@ -181,7 +181,7 @@ function figmaSiteConfiguration(config: FigmaSiteConfiguration): Plugin {
             injectTo: "head",
           });
         }
-        if (favicon) {
+        if (favicon && !/rel=["']icon["']/i.test(html)) {
           tags.push({ tag: "link", attrs: { rel: "icon", href: favicon }, injectTo: "head" });
         }
         if (title) {

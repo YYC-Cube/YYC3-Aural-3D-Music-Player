@@ -55,8 +55,9 @@ _万象归元于云枢 | 深栈智启新纪元_
 npm i @yyc3/i18n-core
 ```
 
-> `@yyc3/i18n-core` 是 YYC³（YanYuCloudCube）智能应用链中的国际化基础设施层，为整个生态提供多语言、AI 翻译、MCP 协议集成能力——YYC³ 生态「五高五标五化五维」核心理念在国际化领域的具体落地。
-> `@yyc3/i18n-core` is the i18n infrastructure layer of the YYC³ (YanYuCloudCube) intelligent application chain, providing multilingual support, AI translation and MCP protocol integration — a concrete implementation of the YYC³ "Five-High, Five-Standard, Five-Transformation, Five-Dimension" philosophy.
+> @yyc3/i18n-core 是 YYC³（YanYuCloudCube）智能应用链中的国际化基础设施层，为整个生态提供多语言、AI翻译、MCP协议集成能力。它不仅是一个独立的 i18n 框架，更是 YYC³ 生态「五高五标五化五维」核心理念在国际化领域的具体落地。
+>
+> @yyc3/i18n-core is the i18n infrastructure layer of the YYC³ (YanYuCloudCube) intelligent application chain, providing multilingual support, AI translation and MCP protocol integration. It is not only an independent i18n framework, but also a concrete implementation of the YYC³ "Five-High, Five-Standard, Five-Transformation, Five-Dimension" core philosophy in the internationalization domain.
 
 ### ✨ 核心特性
 
@@ -158,10 +159,9 @@ YYC3-Aural-3D-Music-Player/
 ├── public/
 │   ├── audio/                  # 音频资源（沫言曲目 × 5：Opus + AAC + MP3 三源）
 │   ├── covers/                 # 专辑封面 × 5
-│   ├── yyc3-icons/             # iOS / macOS / Android / watchOS / tvOS 图标
+│   ├── yyc3-icons/             # 全端图标（favicon / web / iOS / Android / macOS / Windows / tvOS / watchOS）
 │   ├── yyc3-family.png         # README 顶图（1800×450）
-│   ├── yyc3-dong-music.png     # 音乐项目 README 中图（1804×452）
-│   └── favicon.png
+│   └── yyc3-dong-music.png     # 音乐项目 README 中图（1804×452）
 ├── src/
 │   ├── main.tsx                # React 入口，挂载 App
 │   ├── App.tsx                 # 主组件：曲目数据 + 3D 轮播 + 播放器
@@ -261,3 +261,9 @@ Please read [CONTRIBUTING.md](CONTRIBUTING.md), the [Code of Conduct](CODE_OF_CO
   <i>All things converge in cloud pivot; Deep stacks ignite a new era of intelligence</i><br>
   <sub>© 2026 YanYuCloudCube™（YYC³）· <a href="mailto:admin@0379.email">admin@0379.email</a></sub>
 </p>
+
+## 文档
+
+<!-- yyc3:dev-docs -->
+> 📘 开发者文档：[目录索引](./docs/yyc3-aural-3d-music-player/README.md) · [架构说明](./docs/yyc3-aural-3d-music-player/yyc3-aural-3d-music-player-架构说明.md) · [快速开始](./docs/yyc3-aural-3d-music-player/yyc3-aural-3d-music-player-快速开始.md) · [部署运维](./docs/yyc3-aural-3d-music-player/yyc3-aural-3d-music-player-部署运维.md)
+
